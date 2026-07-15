@@ -6,6 +6,8 @@ import (
 	"os"
 	"server/internal/database"
 	"server/internal/handlers"
+	"server/internal/repository"
+	"server/internal/service"
 
 	"github.com/gin-gonic/gin"
 )
@@ -28,11 +30,13 @@ func main() {
 	}
 	defer pool.Close()
 
+	userRepo := repository.NewUserRepo(pool)
+	userService := service.NewUserService(userRepo)
+	userHandler := handler.NewUserHandler(userService)
+
 	r := gin.Default()
 
-	userHandler := handlers.NewUserHandler(pool)
 	r.POST("/users", userHandler.CreateUser)
-
 	if err := r.Run(":8080"); err != nil {
 		log.Fatalf("failed to run server: %v", err)
 	}

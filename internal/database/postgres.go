@@ -14,14 +14,16 @@ func Connect(dsn string) (*pgxpool.Pool, error) {
 
 	pool, err := pgxpool.New(initCtx, dsn)
 	if err != nil {
-		return nil, fmt.Errorf("failed to connect to db: %w", err)
+		fmt.Errorf("failed to connect to db: %w", err)
+		return nil, err
 	}
 
 	if err := pool.Ping(initCtx); err != nil {
 		pool.Close()
-		return nil, fmt.Errorf("failed to ping db: %w", err)
+		fmt.Errorf("failed to ping db: %w", err)
+		return nil, err
 	}
 
-	fmt.Println("Успешно подключились к PostgreSQL на Gentoo-btw!")
+	fmt.Println("Success connect to PostgreSQL")
 	return pool, nil
 }
