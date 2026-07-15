@@ -1,0 +1,6 @@
+.git
+.idea
+.vscode
+*.md
+docker-compose*.yaml
+Dockerfile
