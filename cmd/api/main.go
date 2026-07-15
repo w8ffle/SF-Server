@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 	"log"
-	"net/http"
 	"os"
 	"server/internal/database"
+	"server/internal/handlers"
 
 	"github.com/gin-gonic/gin"
 )
@@ -30,13 +30,8 @@ func main() {
 
 	r := gin.Default()
 
-	r.GET("/", func(c *gin.Context) {
-		c.String(http.StatusOK, "Hello World")
-
-		if err != nil {
-			log.Print(err)
-		}
-	})
+	userHandler := handlers.NewUserHandler(pool)
+	r.POST("/users", userHandler.CreateUser)
 
 	if err := r.Run(":8080"); err != nil {
 		log.Fatalf("failed to run server: %v", err)
