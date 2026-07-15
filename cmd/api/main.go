@@ -23,7 +23,8 @@ func main() {
 
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s",
 		user, password, host, port, dbname)
-
+	//dsn2 := fmt.Sprintf("postgres://localhost:5432@go_user:my_toshka/go_db",
+	//	user, password, host, port, dbname)
 	pool, err := database.Connect(dsn)
 	if err != nil {
 		log.Fatalf("failed to connect to database: %v", err)
@@ -37,6 +38,7 @@ func main() {
 	r := gin.Default()
 
 	r.POST("/users", userHandler.CreateUser)
+	r.GET("/users/:id", userHandler.GetUser)
 	if err := r.Run(":8080"); err != nil {
 		log.Fatalf("failed to run server: %v", err)
 	}

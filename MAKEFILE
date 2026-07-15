@@ -7,16 +7,16 @@ run:
 	go run ./cmd/api
 
 docker-up:
-	docker-compose -f docker-compose.dev.yaml up -d
+	docker compose -f docker-compose.dev.yaml up -d
 
 docker-down:
-	docker-compose -f docker-compose.dev.yaml down
+	docker compose -f docker-compose.dev.yaml down
 
 docker-build:
-	docker-compose -f docker-compose.dev.yaml build
+	docker compose -f docker-compose.dev.yaml build
 
 docker-logs:
-	docker-compose -f docker-compose.dev.yaml logs -f
+	docker compose -f docker-compose.dev.yaml logs -f
 
 test:
 	go test ./...
