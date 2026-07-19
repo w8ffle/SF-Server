@@ -12,3 +12,11 @@ type CreateUserRequest struct {
 	Password string `json:"password" binding:"required,min=6,max=20"`
 	Email    string `json:"email" binding:"required,email"`
 }
+
+type UpdateUserRequest struct {
+	Password string `json:"password" binding:"required,min=6,max=20"`
+}
+
+type DeleteUserRequest struct {
+	Password string `json:"password" binding:"required,min=6,max=20"`
+}

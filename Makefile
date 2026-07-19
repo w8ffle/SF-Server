@@ -6,6 +6,9 @@ build:
 run:
 	go run ./cmd/api
 
+docker-db:
+	docker compose -f docker-compose.dev.yaml up -d postgres
+
 docker-up:
 	docker compose -f docker-compose.dev.yaml up -d
 
@@ -20,3 +23,6 @@ docker-logs:
 
 test:
 	go test ./...
+
+tidy:
+	go mod tidy
