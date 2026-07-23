@@ -4,14 +4,9 @@ import (
 	"context"
 	"log"
 	"server/internal/models"
-	"server/internal/repository"
 
 	"golang.org/x/crypto/bcrypt"
 )
-
-func NewUserService(repo *repository.UserRepo) *UserService {
-	return &UserService{repo: repo}
-}
 
 func (s *UserService) CreateUser(ctx context.Context, req models.CreateUserRequest) (int, error) {
 	password, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)

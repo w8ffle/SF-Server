@@ -7,7 +7,7 @@ run:
 	go run ./cmd/api
 
 docker-db:
-	docker compose -f docker-compose.dev.yaml up -d postgres
+	docker compose -f docker-compose.dev.yaml up -d postgres redis
 
 docker-up:
 	docker compose -f docker-compose.dev.yaml up -d
