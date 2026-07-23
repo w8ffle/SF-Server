@@ -1,26 +1,38 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"server/internal/database"
+	"server/internal/handler"
+	"server/internal/repository"
+	"server/internal/service"
+	"syscall"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
+	//      ========== Logger Setup ==========
 	log.SetFlags(log.LstdFlags | log.Lshortfile)
 
-	host := getEnv("DB_HOST", "localhost")
-	port := getEnv("DB_PORT", "5432")
-	user := getEnv("DB_USER", "go_user")
-	password := getEnv("DB_PASSWORD", "my_toshka")
-	dbname := getEnv("DB_NAME", "go_db")
+	//			========== Environment Variables ==========
+	dbHost := getEnv("DB_HOST", "localhost")
+	dbPort := getEnv("DB_PORT", "5432")
+	dbUser := getEnv("DB_USER", "go_user")
+	dbPass := getEnv("DB_PASSWORD", "my_toshka")
+	dbName := getEnv("DB_NAME", "go_db")
 
+	redisAddr := getEnv("REDIS_ADDR", "127.0.0.1:6379")
+
+	//      ========== Database Connection ==========
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s",
-		user, password, host, port, dbname)
+		dbUser, dbPass, dbHost, dbPort, dbName)
 
 	pool, err := database.Connect(dsn)
 	if err != nil {
@@ -28,19 +40,57 @@ func main() {
 	}
 	defer pool.Close()
 
+	rdb, err := database.NewRedisConnection(redisAddr)
+	if err != nil {
+		log.Fatalf("Failed to connect to Redis: %v", err)
+	}
+	defer rdb.Close()
+
+	// 			  ========== Dependency Injection ==========
+	userRepo := repository.NewUserRepo(pool)
+	userService := service.NewUserService(userRepo, rdb)
+	userHandler := handler.NewUserHandler(userService)
+
+	// 				========== Router Setup ==========
 	r := gin.Default()
+	r.POST("/users", userHandler.CreateUser)
+	r.GET("/users/:id", userHandler.GetUser)
+	r.PUT("/users/:id", userHandler.UpdateUser)
+	r.DELETE("/users/:id", userHandler.DeleteUser)
 
-	r.GET("/", func(c *gin.Context) {
-		c.String(http.StatusOK, "Hello World")
-
-		if err != nil {
-			log.Print(err)
-		}
+	r.GET("/favicon.ico", func(c *gin.Context) {
+		c.Status(http.StatusNoContent)
 	})
 
-	if err := r.Run(":8080"); err != nil {
-		log.Fatalf("failed to run server: %v", err)
+	// 			  ========== Start Server with Graceful Shutdown ==========
+	srv := &http.Server{
+		Addr:    ":8080",
+		Handler: r.Handler(),
 	}
+
+	go func() {
+		log.Println("Server starting on :8080")
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatalf("server failed: %v", err)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	log.Printf("Shutdown server...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err = srv.Shutdown(ctx); err != nil {
+		log.Println("Server Shutdown:", err)
+	}
+	log.Println("Server exiting")
+
+	rdb.Close()
+	pool.Close()
+	log.Println("postgres & rdb exited properly")
 }
 
 func getEnv(key, defaultValue string) string {
