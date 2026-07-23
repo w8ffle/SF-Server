@@ -1,7 +1,7 @@
-# User CRUD API
+# SFserver — Lightweight Go API Template
 
-Simple Go REST API with clean architecture, Redis caching and graceful shutdown. Built for learning & portfolio.
-U can also use it for ur project.
+Simple, fast and production-ready backend starter built with clean architecture.  
+Designed to be cloned, customized and deployed as a foundation for your next Go project.
 
 ## Stack
 
