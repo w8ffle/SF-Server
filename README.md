@@ -20,7 +20,7 @@ make docker-up
 # 2. OR just spin up DB + Redis
 make docker-db
 
-# If using second method run server locally (hot reload friendly)
+# And run server locally (hot reload friendly)
 go run ./cmd/api
 
 # 3. Test it
