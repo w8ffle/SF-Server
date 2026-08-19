@@ -11,10 +11,12 @@ import (
 	"server/internal/handler"
 	"server/internal/repository"
 	"server/internal/service"
+	"server/internal/tracing"
 	"syscall"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 )
 
 func main() {
@@ -29,6 +31,17 @@ func main() {
 	dbName := getEnv("DB_NAME", "go_db")
 
 	redisAddr := getEnv("REDIS_ADDR", "127.0.0.1:6379")
+
+	//      ========== OpenTelemetry Setup ==========
+	tp, err := tracing.InitTracer("user-api")
+	if err != nil {
+		log.Fatalf("Failed to initialize tracer: %v", err)
+	}
+	defer func() {
+		if err := tp.Shutdown(context.Background()); err != nil {
+			log.Printf("Error shutting down tracer: %v", err)
+		}
+	}()
 
 	//      ========== Database Connection ==========
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s",
@@ -53,6 +66,7 @@ func main() {
 
 	// 				========== Router Setup ==========
 	r := gin.Default()
+r.Use(otelgin.Middleware("user-api"))
 	r.POST("/users", userHandler.CreateUser)
 	r.GET("/users/:id", userHandler.GetUser)
 	r.PUT("/users/:id", userHandler.UpdateUser)

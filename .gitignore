@@ -1,30 +1,46 @@
-bin/
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-*.test
-*.out
+```
+# Dependencies
 vendor/
 
+# Build artifacts
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Go-specific
+*.test
+*.prof
+cover.out
+coverage/
+go.work~
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+
+# Environment
 .env
 .env.local
-.env.*.local
+.env.*
 
-docker-compose.override.yml
-*.pid
-
-.idea/
+# Editors
 .vscode/
+.idea/
 *.swp
 *.swo
-*~
-.project
-.classpath
 
+# OS
 .DS_Store
 Thumbs.db
 
-coverage.txt
-coverage.out
+# Coverage
+coverage/
+htmlcov/
+.coverage
+```
